@@ -31,6 +31,16 @@ class MapaDireccion:
             self.frame.grid()
             if self.canvas.winfo_ismapped():
                 self._mostrar()
+        # El popup puede conservar el tamaño calculado antes de mostrar el mapa.
+        # Esperar a que grid propague el nuevo tamaño antes de ajustarlo.
+        self.frame.after_idle(self._ajustar_ventana)
+
+    def _ajustar_ventana(self):
+        if not self.frame.winfo_exists():
+            return
+        ventana = self.frame.winfo_toplevel()
+        ventana.update_idletasks()
+        ventana.geometry('')
 
     def _mostrar(self, event=None):
         if self.coordenadas is not None and self.coordenadas != self._mostradas:

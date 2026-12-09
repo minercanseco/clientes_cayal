@@ -23,6 +23,9 @@ class NoteBookCliente:
 
         self._crear_frames()
         self._cargar_componentes()
+        # Descarta el tamaño inicial del popup para incluir todos los frames.
+        self._master.update_idletasks()
+        self._master.geometry('')
         self._ventanas.configurar_ventana_ttkbootstrap('Cliente')
 
     def _crear_frames(self):
