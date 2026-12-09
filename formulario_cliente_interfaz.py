@@ -1,5 +1,6 @@
 import tkinter as tk
 from cayal.ventanas import Ventanas
+from mapa_direccion import MapaDireccion
 
 class FormularioClienteInterfaz:
     def __init__(self, master, info_notebook):
@@ -14,6 +15,7 @@ class FormularioClienteInterfaz:
         self._agregar_componentes_notebook_a_ventanas(info_notebook)
 
         self._ajustar_ancho_componentes()
+        self.mapa_direccion = MapaDireccion(self.ventanas.componentes_forma['frame_fiscal'])
 
     def _agregar_componentes_notebook_a_ventanas(self, info_notebook):
         """
@@ -39,7 +41,7 @@ class FormularioClienteInterfaz:
                                 {'row': 0, 'column': 0, 'sticky': tk.W}),
 
             'frame_generales': ('frame_principal', 'Dirección Fiscal:',
-                                  {'row': 0, 'column': 0, 'padx': 5, 'pady': 5, 'sticky': tk.W}),
+                                  {'row': 0, 'column': 0, 'padx': 5, 'pady': 5, 'sticky': tk.NW}),
 
             'frame_lbl_estado': ('frame_generales', None,
                                     {'row': 11, 'column': 1, 'sticky': tk.NSEW}),
@@ -51,13 +53,13 @@ class FormularioClienteInterfaz:
                               {'row': 13, 'column': 0, 'columnspan': 2,  'padx': 5, 'pady': 5,  'sticky': tk.NSEW}),
 
             'frame_fiscal': ('frame_principal', 'Datos Fiscales:',
-                              {'row': 0, 'column': 1, 'padx': 5, 'pady': 5, 'sticky': tk.NSEW}),
+                              {'row': 0, 'column': 1, 'padx': 5, 'pady': 5, 'sticky': tk.NW}),
 
             'frame_fiscal1': ('frame_fiscal', None,
                              {'row': 40, 'column': 1, 'padx': 5, 'pady': 5, 'sticky': tk.NSEW}),
 
-            'frame_toolbar': ('frame_principal', None,
-                              {'row': 2, 'column': 0, 'columnspan': 2, 'sticky': tk.EW}),
+            'frame_toolbar': ('frame_generales', None,
+                              {'row': 14, 'column': 0, 'columnspan': 2, 'sticky': tk.EW}),
 
         }
 
@@ -156,4 +158,4 @@ class FormularioClienteInterfaz:
 
             self.ventanas.ajustar_ancho_componente(componente, valor)
 
-        self.ventanas.ajustar_alto_componente('txt_correo', 12)
+        self.ventanas.ajustar_alto_componente('txt_correo', 3)

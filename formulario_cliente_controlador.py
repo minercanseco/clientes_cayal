@@ -32,6 +32,15 @@ class FormularioClienteControlador:
         self._bloqueos_iniciales()
         self._cargar_eventos()
         self._actualizar_boton_ubicacion()
+        self._modelo.accion_cif = self._accion_cif_desde_direccion
+
+    def _accion_cif_desde_direccion(self, visualizar=False):
+        info = self._interfaz.info_notebook
+        info['notebook'].select(info['tab_notebook'])
+        if visualizar:
+            self._visualizar_cif()
+        else:
+            self._actualizar_por_cif()
 
     def _cargar_eventos(self):
         eventos = {
@@ -65,6 +74,7 @@ class FormularioClienteControlador:
                       if h['nombre'] == 'ubicacion')
         self._interfaz.barra_herramientas[indice]['etiqueta'] = texto
         self._interfaz.elementos_barra_herramientas[2][indice].configure(text=texto)
+        self._interfaz.mapa_direccion.actualizar(self._ubicacion)
 
     def _editar_ubicacion(self):
         def aceptar(ubicacion):

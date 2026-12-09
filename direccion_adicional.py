@@ -4,6 +4,7 @@ import tkinter as tk
 import pyperclip
 from cayal.ventanas import Ventanas
 from ubicacion_interfaz import CapturaUbicacion
+from mapa_direccion import MapaDireccion
 
 class DireccionAdicional:
     def __init__(self, master,modelo, info_direccion, info_notebook):
@@ -28,6 +29,7 @@ class DireccionAdicional:
         self._rellenar_componentes()
         self._bloquear_componentes()
         self._cargar_eventos()
+        self.mapa_direccion = MapaDireccion(self._ventanas.componentes_forma['frame_fiscal'])
         self._actualizar_boton_ubicacion()
 
     def _agregar_componentes_notebook_a_ventanas(self, info_notebook):
@@ -59,7 +61,7 @@ class DireccionAdicional:
                                 {'row': 0, 'column': 0, 'sticky': tk.W}),
 
             'frame_generales': ('frame_principal', f'Dirección {self._nombre_direccion}:',
-                                  {'row': 0, 'column': 0, 'padx': 5, 'pady': 5, 'sticky': tk.W}),
+                                  {'row': 0, 'column': 0, 'padx': 5, 'pady': 5, 'sticky': tk.NW}),
 
             'frame_lbl_estado': ('frame_generales', None,
                                     {'row': 11, 'column': 1, 'sticky': tk.NSEW}),
@@ -71,13 +73,13 @@ class DireccionAdicional:
                               {'row': 13, 'column': 0, 'columnspan': 2,  'padx': 5, 'pady': 5,  'sticky': tk.NSEW}),
 
             'frame_fiscal': ('frame_principal', 'Datos Fiscales:',
-                              {'row': 0, 'column': 1, 'padx': 5, 'pady': 5, 'sticky': tk.NSEW}),
+                              {'row': 0, 'column': 1, 'padx': 5, 'pady': 5, 'sticky': tk.NW}),
 
             'frame_fiscal1': ('frame_fiscal', None,
                              {'row': 40, 'column': 1, 'padx': 5, 'pady': 5, 'sticky': tk.NSEW}),
 
-            'frame_toolbar': ('frame_principal', None,
-                              {'row': 2, 'column': 0, 'columnspan': 2, 'sticky': tk.EW}),
+            'frame_toolbar': ('frame_generales', None,
+                              {'row': 14, 'column': 0, 'columnspan': 2, 'sticky': tk.EW}),
 
         }
 
@@ -120,6 +122,8 @@ class DireccionAdicional:
             'cbx_metodopago': ('frame_fiscal', None, 'MétodoPago:', None),
             'cbx_usocfdi': ('frame_fiscal', None, 'UsoCFDI:', None),
             'txt_correo': ('frame_fiscal', None, 'Email:', None),
+            'btn_cif': ('frame_fiscal1', 'info', 'Validar CIF', None),
+            'btn_cif_visual': ('frame_fiscal1', 'info', 'Visualizar CIF', None),
 
         }
 
@@ -255,6 +259,8 @@ class DireccionAdicional:
 
     def _cargar_eventos(self):
         eventos = {
+            'btn_cif': lambda: self._modelo.accion_cif(),
+            'btn_cif_visual': lambda: self._modelo.accion_cif(visualizar=True),
             'tbx_cp': lambda event: self._rellenar_cbx_colonias_por_cp(),
             'cbx_colonia':  lambda event: self._eventos_cbx_colonia(),
 
@@ -284,6 +290,7 @@ class DireccionAdicional:
         indice = next(i for i, h in enumerate(self.barra_herramientas) if h['nombre'] == 'ubicacion')
         self.barra_herramientas[indice]['etiqueta'] = texto
         self.elementos_barra_herramientas[2][indice].configure(text=texto)
+        self.mapa_direccion.actualizar(self.info_direccion)
 
     def _editar_ubicacion(self):
         def aceptar(ubicacion):
