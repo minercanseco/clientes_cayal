@@ -429,6 +429,7 @@ class DireccionAdicional:
             self._ventanas.obtener_input_componente('lbl_estado'),
             self._ventanas.obtener_input_componente('lbl_municipio')
         )
+        self.info_direccion['ZoneID'] = self._modelo.resolver_ruta_direccion(self.info_direccion.get('ZoneName'))
         self.info_direccion['StateProvinceCode'] = info_colonia.get('StateProvinceCode','')
         self.info_direccion['MunicipalityCode'] = info_colonia.get('MunicipalityCode', '')
         self.info_direccion['CityCode'] = info_colonia.get('CityCode', '')

@@ -241,6 +241,15 @@ class FormularioClienteModelo:
         # 0 = sin ruta encontrada
         return consulta[0] if consulta else 0
 
+    def resolver_ruta_direccion(self, nombre_ruta):
+        nombre = str(nombre_ruta or '').strip().casefold()
+        ids = {int(ruta['ZoneID']) for ruta in self.consulta_rutas
+               if str(ruta.get('ZoneName') or '').strip().casefold() == nombre
+               and int(ruta.get('ZoneID') or 0) > 0}
+        if not nombre or len(ids) != 1:
+            raise ValueError('Selecciona una ruta valida del catalogo para cada direccion.')
+        return ids.pop()
+
     def obtener_ubicacion(self, address_detail_id):
         return dict(self._ubicaciones_originales.get(address_detail_id, dict.fromkeys(CAMPOS)))
 

@@ -682,7 +682,11 @@ class FormularioClienteControlador:
 
         valores = self._obtener_inputs_usuario()
         ruta_seleccionada = valores['cbx_ruta']
-        ruta_id_sel = self._modelo.buscar_ruta_id(ruta_seleccionada)
+        try:
+            ruta_id_sel = self._modelo.resolver_ruta_direccion(ruta_seleccionada)
+        except ValueError as exc:
+            self._interfaz.ventanas.mostrar_mensaje(str(exc))
+            return False
         tipo_ruta_id_sel = self._modelo.buscar_tipo_ruta_id(ruta_id_sel)
 
         if not _validar_ruta(ruta_id_sel, tipo_ruta_id_sel):
@@ -805,21 +809,9 @@ class FormularioClienteControlador:
         cliente.city_code = info_colonia.get('CityCode', '')
         cliente.municipality_code = info_colonia.get('MunicipalityCode', '')
 
-        # Agregar/actualizar dirección fiscal en addresses_details
+        # Resolver la ruta ANTES de construir el detalle fiscal. Sin default 1030.
+        cliente.zone_id = self._modelo.resolver_ruta_direccion(valores.get('cbx_ruta', ''))
         cliente.add_address_detail(self._crear_direccion_fiscal())
-
-        # -----------------------------------------
-        # 4) ZoneID según ruta
-        # -----------------------------------------
-        nombre_ruta = valores.get('cbx_ruta', '')
-
-        zone_id = next(
-            (reg['ZoneID'] for reg in self._modelo.consulta_rutas
-             if reg['ZoneName'] == nombre_ruta),
-            1030  # default si no se encuentra
-        )
-
-        cliente.zone_id = zone_id
 
     def _guardar_o_actualizar_cliente(self):
         # Revalida el CP y restablece R63 antes de leer los datos del formulario.
@@ -833,7 +825,11 @@ class FormularioClienteControlador:
             return
 
         # aqui iniciamos el proceso de validación si existen de las direcciones adicionales
-        self._cargar_direcciones_adicionales_en_cliente()
+        try:
+            self._cargar_direcciones_adicionales_en_cliente()
+        except ValueError as exc:
+            self._interfaz.ventanas.mostrar_mensaje(str(exc))
+            return
         for direccion in self._modelo.cliente.addresses_details:
             if not self._validar_direccion_adicional(direccion):
                 return
@@ -910,6 +906,7 @@ class FormularioClienteControlador:
             'OfficialNumber': self._modelo.cliente.official_number,
             'CIF':self._modelo.cliente.cif,
             'ZoneName': self._modelo.cliente.zone_name,
+            'ZoneID': self._modelo.cliente.zone_id,
             **self._ubicacion,
             'IsMainAddress':1
         }
@@ -968,6 +965,13 @@ class FormularioClienteControlador:
         }
 
         nombre_direccion = info_direccion_adicional.get('AddressName', '').strip() or '(sin nombre)'
+        try:
+            ruta = self._modelo.resolver_ruta_direccion(info_direccion_adicional.get('ZoneName'))
+            if int(info_direccion_adicional.get('ZoneID') or 0) != ruta:
+                raise ValueError('Ruta no resuelta.')
+        except (ValueError, TypeError):
+            self._interfaz.ventanas.mostrar_mensaje(f'Selecciona una ruta valida para la direccion: {nombre_direccion}.')
+            return False
 
         # -------------------------------------------------
         # 1) Validar nulidad / longitud mínima de campos base
@@ -1153,6 +1157,9 @@ class FormularioClienteControlador:
 
             address_name = original.get("AddressName", "") or nueva.get("AddressName", "")
 
+            if 'ZoneID' in original and 'ZoneID' in nueva:
+                if str(original.get('ZoneName') or '').strip() == str(nueva.get('ZoneName') or '').strip():
+                    mapa_motivos = dict(mapa_motivos, ZoneID=(20 if es_fiscal else 39, 'CAMBIO EN RUTA DE ENTREGA'))
             # Comparar campo a campo
             for campo, (motivo_id, motivo_texto) in mapa_motivos.items():
                 valor_anterior = original.get(campo)
